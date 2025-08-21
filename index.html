@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Doctor's Appointment System</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&display=swap');
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #8EC5FC 0%, #E0C3FC 100%);
+      margin: 0;
+      padding: 0 20px;
+      color: #333;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    h1 {
+      margin-top: 40px;
+      font-weight: 600;
+      color: #4b00ff;
+      text-shadow: 0 0 10px rgba(75, 0, 255, 0.7);
+    }
+    .container {
+      background: white;
+      max-width: 400px;
+      width: 100%;
+      margin: 30px auto;
+      padding: 25px 30px;
+      border-radius: 15px;
+      box-shadow: 0 8px 30px rgba(75, 0, 255, 0.3);
+      animation: fadeInUp 0.8s ease forwards;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 12px 15px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: 2px solid #ddd;
+      font-size: 1rem;
+      transition: border-color 0.3s ease;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: #4b00ff;
+      box-shadow: 0 0 8px #7a2eff88;
+    }
+    button {
+      background: #4b00ff;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: background 0.4s ease;
+      box-shadow: 0 5px 15px rgba(75, 0, 255, 0.4);
+    }
+    button:hover:enabled {
+      background: #7a2eff;
+      box-shadow: 0 8px 20px rgba(122, 46, 255, 0.7);
+    }
+    .btn {
+      display: inline-block;
+      width: auto;
+      padding: 10px 25px;
+      margin: 5px 10px 5px 0;
+      border-radius: 50px;
+      text-decoration: none;
+      text-align: center;
+      font-weight: 600;
+    }
+    .hidden { display: none; }
+    ul {
+      list-style: none;
+      padding: 0;
+      max-height: 200px;
+      overflow-y: auto;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: #fafafa;
+      box-shadow: inset 0 0 10px #eee;
+    }
+    ul li {
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+      font-weight: 500;
+      color: #555;
+      transition: background 0.3s;
+    }
+    ul li:last-child { border-bottom: none; }
+    ul li:hover { background: #7a2eff22; color: #4b00ff; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      font-size: 0.95rem;
+    }
+    th, td {
+      padding: 12px 10px;
+      border: 1px solid #ddd;
+      text-align: left;
+      color: #444;
+    }
+    th {
+      background: #7a2eff;
+      color: white;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    @keyframes fadeInUp {
+      0% { opacity: 0; transform: translateY(30px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <h1>Doctor's Appointment System</h1>
+
+  <!-- Home Page -->
+  <div id="home" class="container">
+    <a href="#" onclick="showPage('register')" class="btn" style="background:#dfcffa;">Register</a>
+    <a href="#" onclick="showPage('login')" class="btn" style="background:#dfcffa;">Login</a>
+  </div>
+
+  <!-- Register Page -->
+  <div id="register" class="container hidden">
+    <h2>Register</h2>
+    <form id="registerForm">
+      <input type="text" id="regName" placeholder="Name" required />
+      <input type="email" id="regEmail" placeholder="Email" required />
+      <input type="password" id="regPass" placeholder="Password" required />
+      <select id="regRole" required>
+        <option value="" disabled selected>Select Role</option>
+        <option value="patient">Patient</option>
+        <option value="doctor">Doctor</option>
+        <option value="admin">Admin</option>
+      </select>
+      <button type="submit">Register</button>
+    </form>
+    <button onclick="showPage('home')" class="btn" style="background:#999;">Back</button>
+  </div>
+
+  <!-- Login Page -->
+  <div id="login" class="container hidden">
+    <h2>Login</h2>
+    <form id="loginForm">
+      <input type="email" id="loginEmail" placeholder="Email" required />
+      <input type="password" id="loginPass" placeholder="Password" required />
+      <button type="submit">Login</button>
+    </form>
+    <button onclick="showPage('home')" class="btn" style="background:#999;">Back</button>
+  </div>
+
+  <!-- Patient Dashboard -->
+  <div id="patientDash" class="container hidden">
+    <h2>Patient Dashboard</h2>
+    <form id="bookForm">
+      <input type="datetime-local" id="appointmentTime" required />
+      <select id="doctorSelect" required></select>
+      <button type="submit">Book Appointment</button>
+    </form>
+    <h3>Your Appointments</h3>
+    <ul id="patientAppointments"></ul>
+    <button onclick="logout()" class="btn" style="background:#ff4757;">Logout</button>
+  </div>
+
+  <!-- Doctor Dashboard -->
+  <div id="doctorDash" class="container hidden">
+    <h2>Doctor Dashboard</h2>
+    <h3>Appointments Booked</h3>
+    <ul id="doctorAppointments"></ul>
+    <button onclick="logout()" class="btn" style="background:#ff4757;">Logout</button>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <div id="adminDash" class="container hidden">
+    <h2>Admin Dashboard</h2>
+    <h3>Registered Users</h3>
+    <table id="adminTable">
+      <thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <button onclick="logout()" class="btn" style="background:#ff4757;">Logout</button>
+  </div>
+
+  <script>
+    const showPage = (id) => {
+      ['home', 'register', 'login', 'patientDash', 'doctorDash', 'adminDash']
+        .forEach(pg => document.getElementById(pg).classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+    };
+
+    const getUsers = () => JSON.parse(localStorage.getItem('users') || '[]');
+    const saveUsers = (users) => localStorage.setItem('users', JSON.stringify(users));
+
+    const getAppointments = () => JSON.parse(localStorage.getItem('appointments') || '[]');
+    const saveAppointments = (appts) => localStorage.setItem('appointments', JSON.stringify(appts));
+
+    // Register
+    document.getElementById('registerForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const name = regName.value.trim();
+      const email = regEmail.value.trim().toLowerCase();
+      const password = regPass.value;
+      const role = regRole.value;
+
+      if (!role) return alert('Please select a role!');
+
+      const users = getUsers();
+      if (users.some(u => u.email === email)) return alert('User already exists!');
+
+      users.push({ name, email, password, role });
+      saveUsers(users);
+      alert('Registered successfully!');
+      this.reset();
+      showPage('login');
+    });
+
+    // Login
+    document.getElementById('loginForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const email = loginEmail.value.trim().toLowerCase();
+      const password = loginPass.value;
+
+      const user = getUsers().find(u => u.email === email && u.password === password);
+      if (!user) return alert('Invalid credentials!');
+
+      sessionStorage.setItem('user', JSON.stringify(user));
+
+      if (user.role === 'patient') showPatientDashboard(user);
+      else if (user.role === 'doctor') showDoctorDashboard(user);
+      else showAdminDashboard();
+
+      this.reset();
+    });
+
+    // Logout
+    const logout = () => {
+      sessionStorage.removeItem('user');
+      showPage('home');
+    };
+
+    // Patient Dashboard
+    function showPatientDashboard(user) {
+      showPage('patientDash');
+      const doctors = getUsers().filter(u => u.role === 'doctor');
+      const sel = document.getElementById('doctorSelect');
+      const bookBtn = document.querySelector('#bookForm button[type="submit"]');
+
+      if (doctors.length === 0) {
+        sel.innerHTML = '<option value="" disabled selected>No doctors available</option>';
+        sel.disabled = true;
+        bookBtn.disabled = true;
+        bookBtn.style.backgroundColor = '#ccc';
+        bookBtn.style.cursor = 'not-allowed';
+      } else {
+        sel.disabled = false;
+        bookBtn.disabled = false;
+        bookBtn.style.backgroundColor = '';
+        bookBtn.style.cursor = 'pointer';
+        sel.innerHTML = '<option value="" disabled selected>Select Doctor</option>' +
+          doctors.map(d => `<option value="${d.email}">${d.name}</option>`).join('');
+      }
+      renderPatientAppointments(user.email);
+    }
+
+    document.getElementById('bookForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const patient = JSON.parse(sessionStorage.getItem('user'));
+      const doctor = doctorSelect.value;
+      const datetime = appointmentTime.value;
+
+      if (!doctor || !datetime) return alert('Fill all fields!');
+
+      const appts = getAppointments();
+      const conflict = appts.find(a => a.doctor === doctor && a.datetime === datetime);
+      if (conflict) return alert('Doctor not available at this time.');
+
+      appts.push({ patient: patient.email, doctor, datetime });
+      saveAppointments(appts);
+      this.reset();
+      renderPatientAppointments(patient.email);
+      alert('Appointment booked successfully!');
+    });
+
+    function renderPatientAppointments(email) {
+      const list = document.getElementById('patientAppointments');
+      const appts = getAppointments().filter(a => a.patient === email);
+      const users = getUsers();
+
+      if (appts.length === 0) return list.innerHTML = '<li>No appointments booked.</li>';
+
+      list.innerHTML = appts.map(a => {
+        const doc = users.find(u => u.email === a.doctor);
+        const dateStr = new Date(a.datetime).toLocaleString();
+        return `<li><strong>Doctor:</strong> ${doc ? doc.name : a.doctor}<br><strong>Date:</strong> ${dateStr}</li>`;
+      }).join('');
+    }
+
+    function showDoctorDashboard(user) {
+      showPage('doctorDash');
+      renderDoctorAppointments(user.email);
+    }
+
+    function renderDoctorAppointments(email) {
+      const list = document.getElementById('doctorAppointments');
+      const appts = getAppointments().filter(a => a.doctor === email);
+      const users = getUsers();
+
+      if (appts.length === 0) return list.innerHTML = '<li>No appointments yet.</li>';
+
+      list.innerHTML = appts.map(a => {
+        const patient = users.find(u => u.email === a.patient);
+        const dateStr = new Date(a.datetime).toLocaleString();
+        return `<li><strong>Patient:</strong> ${patient ? patient.name : a.patient}<br><strong>Date:</strong> ${dateStr}</li>`;
+      }).join('');
+    }
+
+    function showAdminDashboard() {
+      showPage('adminDash');
+      const users = getUsers();
+      const tbody = document.querySelector('#adminTable tbody');
+      tbody.innerHTML = users.map(u =>
+        `<tr><td>${u.name}</td><td>${u.email}</td><td>${u.role}</td></tr>`
+      ).join('');
+    }
+
+    window.onload = () => {
+      const user = JSON.parse(sessionStorage.getItem('user'));
+      if (user) {
+        if (user.role === 'patient') showPatientDashboard(user);
+        else if (user.role === 'doctor') showDoctorDashboard(user);
+        else showAdminDashboard();
+      }
+    };
+  </script>
+</body>
+</html>
